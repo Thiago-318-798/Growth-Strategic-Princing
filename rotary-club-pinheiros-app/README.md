@@ -17,13 +17,14 @@ instalação, servidor ou build.
 - **Login de demonstração** (`#/login`) — em vez de senha real, escolha qual perfil
   simular. Cada um enxerga uma versão diferente da área do associado:
   - **Associado(a)** — vê e edita os próprios dados cadastrais e o próprio
-    financeiro (mensalidades e jantares semanais).
-  - **Presidente** — tudo do associado + publicar na timeline + consultar o
-    quadro de associados.
-  - **Secretário(a)** — tudo do presidente + editar o cadastro de qualquer
-    associado (mantém o quadro social atualizado).
-  - **Diretor(a) de Protocolo** — tudo do associado + publicar na timeline
-    (comunicados, convocações, avisos de cerimônia).
+    financeiro (mensalidades e jantares semanais). Não publica na timeline
+    nem acessa o perfil de outros associados.
+  - **Presidente, Secretário(a), Tesoureiro(a) e Diretor(a) de Protocolo** —
+    tudo do associado, mais: publicar comunicados/eventos na timeline pública
+    e abrir o perfil de qualquer associado (dados cadastrais + situação
+    financeira) para consulta.
+  - **Secretário(a)** é o único perfil que, além de consultar, também edita
+    o cadastro de qualquer associado (mantém o quadro social atualizado).
 - **Meus Dados Cadastrais** (`#/perfil`) — formulário de cadastro individual.
 - **Financeiro** (`#/financeiro`) — mensalidades trimestrais e jantares/reuniões
   semanais, com status Pago/Pendente.

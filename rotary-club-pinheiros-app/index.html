@@ -233,12 +233,13 @@ const MEMBERS = [
   {id:1, nome:"Raphael Tricarico Neto", papel:"presidente", classificacao:"Administração de Empresas", email:"raphael.tricarico@example.com", telefone:"(11) 98888-1001", ingresso:"2019", padrinho:"—", endereco:"Rua Virgílio de Carvalho Pinto, 588 — Pinheiros, SP"},
   {id:2, nome:"Marina Costa Alves", papel:"secretario", classificacao:"Advocacia Empresarial", email:"marina.alves@example.com", telefone:"(11) 98888-1002", ingresso:"2016", padrinho:"Raphael Tricarico Neto", endereco:"Rua dos Pinheiros, 940 — Pinheiros, SP"},
   {id:3, nome:"Eduardo Sampaio Lima", papel:"protocolo", classificacao:"Cirurgia Odontológica", email:"eduardo.lima@example.com", telefone:"(11) 98888-1003", ingresso:"2014", padrinho:"—", endereco:"Al. Lorena, 1200 — Jardins, SP"},
-  {id:4, nome:"Beatriz Fontoura Reis", papel:"associado", classificacao:"Arquitetura e Urbanismo", email:"beatriz.reis@example.com", telefone:"(11) 98888-1004", ingresso:"2021", padrinho:"Marina Costa Alves", endereco:"Rua Teodoro Sampaio, 350 — Pinheiros, SP"},
+  {id:4, nome:"Beatriz Fontoura Reis", papel:"tesoureiro", classificacao:"Arquitetura e Urbanismo", email:"beatriz.reis@example.com", telefone:"(11) 98888-1004", ingresso:"2021", padrinho:"Marina Costa Alves", endereco:"Rua Teodoro Sampaio, 350 — Pinheiros, SP"},
   {id:5, nome:"Carlos Eduardo Prado", papel:"associado", classificacao:"Contabilidade e Auditoria", email:"carlos.prado@example.com", telefone:"(11) 98888-1005", ingresso:"2018", padrinho:"Eduardo Sampaio Lima", endereco:"Av. Faria Lima, 2200 — Pinheiros, SP"},
   {id:6, nome:"Juliana Menezes Costa", papel:"associado", classificacao:"Medicina Cardiológica", email:"juliana.costa@example.com", telefone:"(11) 98888-1006", ingresso:"2023", padrinho:"Raphael Tricarico Neto", endereco:"Rua Cardeal Arcoverde, 780 — Pinheiros, SP"},
 ];
 
-const ROLE_LABEL = {presidente:"Presidente", secretario:"Secretário(a)", protocolo:"Diretor(a) de Protocolo", associado:"Associado(a)"};
+const ROLE_LABEL = {presidente:"Presidente", secretario:"Secretário(a)", protocolo:"Diretor(a) de Protocolo", tesoureiro:"Tesoureiro(a)", associado:"Associado(a)"};
+const DIRETORIA = ["presidente","secretario","protocolo","tesoureiro"];
 
 const POSTS = [
   {id:5, autorId:2, tag:"comunicado", titulo:"Convocação: Assembleia Geral Trimestral", corpo:"A Secretaria convoca todos os associados para a Assembleia Geral no dia 12/08, às 20h30, no Camp Pinheiros. Pauta: prestação de contas e planejamento do próximo semestre.", data:"2026-07-30"},
@@ -271,8 +272,9 @@ function perms(papel){
     verTimeline:true,
     verPerfil: papel!==null,
     verFinanceiro: papel!==null,
-    publicar: ["presidente","secretario","protocolo"].includes(papel),
-    verAssociados: ["presidente","secretario","protocolo"].includes(papel),
+    publicar: DIRETORIA.includes(papel),
+    verAssociados: DIRETORIA.includes(papel),
+    verPerfilDeOutros: DIRETORIA.includes(papel),
     editarAssociados: papel==="secretario",
   };
 }
@@ -340,6 +342,7 @@ function render(){
   else if(hash.startsWith("#/financeiro")) view = p.verFinanceiro ? viewFinanceiro() : viewBlocked();
   else if(hash.startsWith("#/publicar")) view = p.publicar ? viewPublicar() : viewBlocked();
   else if(hash.startsWith("#/associados")) view = p.verAssociados ? viewAssociados() : viewBlocked();
+  else if(hash.startsWith("#/associado/")) view = p.verPerfilDeOutros ? viewAssociadoDetalhe(Number(hash.split("/")[2])) : viewBlocked();
   else if(hash.startsWith("#/programacao")) view = viewProgramacao();
   else if(hash.startsWith("#/sobre")) view = viewSobre();
   else view = viewTimeline();
@@ -408,7 +411,7 @@ function viewLogin(){
       </div>
       <div class="notice">Este é um <b>protótipo de piloto</b>. Em vez de senha real, escolha abaixo qual perfil de acesso deseja simular — cada um enxerga uma versão diferente da área do associado, exatamente como acontecerá com as senhas reais.</div>
       <div class="demo-list">
-        ${MEMBERS.filter(m=>["presidente","secretario","protocolo"].includes(m.papel)).map(demoRow).join("")}
+        ${MEMBERS.filter(m=>DIRETORIA.includes(m.papel)).map(demoRow).join("")}
         ${demoRow(MEMBERS.find(m=>m.papel==="associado"))}
       </div>
     </div>
@@ -454,19 +457,27 @@ function viewPerfil(){
 
 /* ---------- FINANCEIRO ---------- */
 let finTab = "mensalidades";
-function viewFinanceiro(){
-  const pendMens = MENSALIDADES.filter(x=>x.status==="pendente").length;
-  const pendJant = JANTARES.filter(x=>x.status==="pendente").length;
+function memberFinance(memberId){
+  const seed = memberId % 3;
+  return {
+    mensalidades: MENSALIDADES.map((x,i)=>({...x, status: (i+seed)%4===0 ? "pendente" : "pago"})),
+    jantares: JANTARES.map((x,i)=>({...x, status: (i+seed)%3===0 ? "pendente" : "pago"})),
+  };
+}
+function viewFinanceiro(memberId=session.memberId, readOnly=false){
+  const {mensalidades, jantares} = memberFinance(memberId);
+  const pendMens = mensalidades.filter(x=>x.status==="pendente").length;
+  const pendJant = jantares.filter(x=>x.status==="pendente").length;
   return `
-    <h1 class="page-title">Financeiro</h1>
+    ${readOnly ? "" : `<h1 class="page-title">Financeiro</h1>`}
     <div class="tabs">
       <button class="${finTab==='mensalidades'?'active':''}" onclick="finTab='mensalidades';render()">Mensalidades ${pendMens?`(${pendMens})`:''}</button>
       <button class="${finTab==='jantares'?'active':''}" onclick="finTab='jantares';render()">Reuniões / Jantares ${pendJant?`(${pendJant})`:''}</button>
     </div>
     <div class="card">
-      ${finTab==='mensalidades' ? MENSALIDADES.map(mensRow).join("") : JANTARES.map(jantRow).join("")}
+      ${finTab==='mensalidades' ? mensalidades.map(mensRow).join("") : jantares.map(jantRow).join("")}
     </div>
-    <div class="notice">Valores e histórico exibidos são fictícios, apenas para ilustrar como o controle financeiro individual funcionará no aplicativo real.</div>
+    ${readOnly ? "" : `<div class="notice">Valores e histórico exibidos são fictícios, apenas para ilustrar como o controle financeiro individual funcionará no aplicativo real.</div>`}
   `;
 }
 function mensRow(x){
@@ -507,15 +518,44 @@ function viewAssociados(){
   const canEdit = perms(session.papel).editarAssociados;
   return `
     <h1 class="page-title">Quadro de Associados</h1>
-    <div class="notice">${canEdit ? "Como Secretário(a), você pode consultar e manter atualizado o cadastro de todos os associados." : "Consulta ao quadro social do clube (somente leitura para o seu perfil)."}</div>
+    <div class="notice">${canEdit ? "Como Secretário(a), você pode consultar e manter atualizado o cadastro de todos os associados." : `Como ${ROLE_LABEL[session.papel]}, você pode abrir o perfil de qualquer associado para checar dados cadastrais e situação financeira.`}</div>
     ${MEMBERS.map(m=>`
-      <div class="member-card">
+      <a class="member-card" href="#/associado/${m.id}">
         <div class="av">${initials(m.nome)}</div>
         <div class="info"><b>${m.nome}</b><span>${m.classificacao}</span></div>
         <span class="role-chip">${ROLE_LABEL[m.papel]}</span>
-      </div>
+      </a>
     `).join("")}
     ${canEdit ? `<button class="btn btn-outline" onclick="toast('No piloto, cadastro de novo associado é apenas ilustrativo')">+ Cadastrar novo associado</button>` : ""}
+  `;
+}
+
+/* ---------- PERFIL DE OUTRO ASSOCIADO (diretoria) ---------- */
+function viewAssociadoDetalhe(id){
+  const m = MEMBERS.find(x=>x.id===id);
+  if(!m) return viewBlocked();
+  const canEdit = perms(session.papel).editarAssociados;
+  return `
+    <a href="#/associados" style="display:inline-block;font-size:12.5px;color:var(--azure);font-weight:600;margin-bottom:10px">← Quadro de Associados</a>
+    <h1 class="page-title">${m.nome}</h1>
+    <div class="card" style="text-align:center">
+      <div class="avatar" style="width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px">${initials(m.nome)}</div>
+      <div style="font-weight:700;font-size:15.5px">${m.nome}</div>
+      <span class="role-chip">${ROLE_LABEL[m.papel]}</span>
+    </div>
+    <div class="section-head"><h2>Dados Cadastrais</h2></div>
+    <div class="card">
+      <label>Classificação profissional</label><input value="${m.classificacao}" ${canEdit?'':'disabled'}>
+      <label>E-mail</label><input value="${m.email}" ${canEdit?'':'disabled'}>
+      <label>Telefone</label><input value="${m.telefone}" ${canEdit?'':'disabled'}>
+      <label>Endereço</label><input value="${m.endereco}" ${canEdit?'':'disabled'}>
+      <label>Ano de ingresso no clube</label><input value="${m.ingresso}" ${canEdit?'':'disabled'}>
+      <label>Padrinho / Madrinha</label><input value="${m.padrinho}" ${canEdit?'':'disabled'}>
+      ${canEdit ? `<button class="btn btn-primary" onclick="toast('Cadastro atualizado (simulação — protótipo)')">Salvar alterações</button>` : ""}
+    </div>
+    <div class="section-head"><h2>Situação Financeira</h2></div>
+    ${viewFinanceiro(m.id, true)}
+    <div class="notice">Você está vendo este perfil porque seu acesso (${ROLE_LABEL[session.papel]}) tem permissão para consultar informações de qualquer associado. Dados fictícios, apenas para ilustração do piloto.</div>
   `;
 }
 
@@ -549,8 +589,9 @@ function viewSobre(){
         <li>Timeline pública do clube, acessível por link, sem necessidade de login</li>
         <li>Área do associado com dados cadastrais individuais</li>
         <li>Controle financeiro individual: mensalidades e jantares semanais</li>
-        <li>Perfis de acesso distintos: Associado, Presidente, Secretário(a) e Diretor(a) de Protocolo</li>
-        <li>Permissão de publicação na timeline para Presidente, Secretaria e Protocolo</li>
+        <li>Perfis de acesso distintos: Associado, Presidente, Secretário(a), Tesoureiro(a) e Diretor(a) de Protocolo</li>
+        <li>Presidente, Secretário(a), Tesoureiro(a) e Diretor(a) de Protocolo podem publicar na timeline</li>
+        <li>Esses mesmos quatro perfis podem abrir o perfil de qualquer associado para checar dados cadastrais e situação financeira; apenas a Secretaria pode editar o cadastro</li>
       </ul>
     </div>
   `;
