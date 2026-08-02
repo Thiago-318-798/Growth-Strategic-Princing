@@ -28,8 +28,10 @@ instalação, servidor ou build.
 - **Meus Dados Cadastrais** (`#/perfil`) — formulário de cadastro individual.
 - **Financeiro** (`#/financeiro`) — mensalidades trimestrais e jantares/reuniões
   semanais, com status Pago/Pendente.
-- **Publicar na Timeline** (`#/publicar`) — restrito a Presidente, Secretaria e
-  Protocolo, conforme solicitado.
+- **Publicar na Timeline** (`#/publicar`) — restrito a Presidente, Secretaria,
+  Tesouraria e Protocolo, conforme solicitado. Permite anexar uma foto ou vídeo
+  real do dispositivo (funciona de verdade no navegador, via seleção de
+  arquivo — sem precisar de backend para o piloto).
 - **Quadro de Associados** (`#/associados`) — consulta (e edição para a
   Secretaria) do efetivo do clube.
 

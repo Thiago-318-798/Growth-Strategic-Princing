@@ -144,6 +144,16 @@ h1.page-title{font-size:19px;margin:4px 0 14px;color:var(--blue-dark);}
 .tag.evento{background:var(--ok-bg);color:var(--ok);}
 .post h3{font-size:14.5px;margin:8px 0 4px;}
 .post p{font-size:13.5px;color:var(--muted);line-height:1.5;margin:0;}
+.post-media{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-top:12px;background:#000;}
+
+/* media picker (publicar) */
+.media-picker{border:1.5px dashed var(--border);border-radius:12px;padding:16px;text-align:center;margin-top:6px;position:relative;}
+.media-picker input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.media-picker .mp-ic{font-size:22px;}
+.media-picker .mp-txt{font-size:12.5px;color:var(--muted);margin-top:6px;}
+.media-preview{position:relative;margin-top:10px;}
+.media-preview img,.media-preview video{width:100%;max-height:220px;object-fit:cover;border-radius:10px;background:#000;}
+.media-preview .mp-remove{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:none;background:rgba(10,20,40,.65);color:#fff;font-size:14px;font-weight:700;line-height:1;}
 
 /* forms */
 label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:12px 0 5px;}
@@ -228,6 +238,20 @@ nav.bottomnav a.active{color:var(--blue);}
 <div id="toast"></div>
 
 <script>
+/* ============ HELPERS ============ */
+function svgPlaceholder(label, c1, c2){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/>
+    </linearGradient></defs>
+    <rect width="640" height="400" fill="url(#g)"/>
+    <circle cx="560" cy="70" r="46" fill="none" stroke="#F7A81B" stroke-width="7" opacity=".55"/>
+    <circle cx="560" cy="70" r="13" fill="#F7A81B" opacity=".55"/>
+    <text x="32" y="350" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="30" font-weight="700" fill="#ffffff">${label}</text>
+  </svg>`;
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+}
+
 /* ============ MOCK DATA ============ */
 const MEMBERS = [
   {id:1, nome:"Raphael Tricarico Neto", papel:"presidente", classificacao:"Administração de Empresas", email:"raphael.tricarico@example.com", telefone:"(11) 98888-1001", ingresso:"2019", padrinho:"—", endereco:"Rua Virgílio de Carvalho Pinto, 588 — Pinheiros, SP"},
@@ -244,9 +268,9 @@ const DIRETORIA = ["presidente","secretario","protocolo","tesoureiro"];
 const POSTS = [
   {id:5, autorId:2, tag:"comunicado", titulo:"Convocação: Assembleia Geral Trimestral", corpo:"A Secretaria convoca todos os associados para a Assembleia Geral no dia 12/08, às 20h30, no Camp Pinheiros. Pauta: prestação de contas e planejamento do próximo semestre.", data:"2026-07-30"},
   {id:4, autorId:3, tag:"evento", titulo:"Reunião desta terça terá visita do Governador de Distrito", corpo:"Nosso Diretor de Protocolo confirma a presença do Governador do Distrito 4563 na reunião semanal desta terça, 20h30. Traje: social completo.", data:"2026-07-28"},
-  {id:3, autorId:1, tag:"comunicado", titulo:"Resultado da Campanha do Agasalho 2026", corpo:"Graças ao empenho de todos os companheiros, arrecadamos 1.240 peças para as instituições parceiras. Obrigado a todos que contribuíram!", data:"2026-07-21"},
+  {id:3, autorId:1, tag:"comunicado", titulo:"Resultado da Campanha do Agasalho 2026", corpo:"Graças ao empenho de todos os companheiros, arrecadamos 1.240 peças para as instituições parceiras. Obrigado a todos que contribuíram!", data:"2026-07-21", midia:{tipo:"imagem", src:svgPlaceholder("Campanha do Agasalho 2026","#17458F","#0067C8")}},
   {id:2, autorId:2, tag:"comunicado", titulo:"Novo associado: boas-vindas a Juliana Menezes Costa", corpo:"É com alegria que recebemos nossa nova companheira, representando a classificação de Medicina Cardiológica. Sejam todos bem-vindos ao apadrinhamento!", data:"2026-07-14"},
-  {id:1, autorId:3, tag:"evento", titulo:"Reunião de Companheirismo — Confraternização de meio de ano", corpo:"Reunião especial de companheirismo nesta terça, com participação de cônjuges. Contribuição de R$ 90,00 no jantar.", data:"2026-07-07"},
+  {id:1, autorId:3, tag:"evento", titulo:"Reunião de Companheirismo — Confraternização de meio de ano", corpo:"Reunião especial de companheirismo nesta terça, com participação de cônjuges. Contribuição de R$ 90,00 no jantar.", data:"2026-07-07", midia:{tipo:"imagem", src:svgPlaceholder("Reunião de Companheirismo","#F7A81B","#C9860A")}},
 ];
 
 const MENSALIDADES = [
@@ -398,7 +422,13 @@ function postCard(post){
       <span class="tag ${post.tag}">${tagLabel}</span>
       <h3>${post.titulo}</h3>
       <p>${post.corpo}</p>
+      ${postMedia(post.midia)}
     </div>`;
+}
+function postMedia(midia){
+  if(!midia) return "";
+  if(midia.tipo==="video") return `<video class="post-media" src="${midia.src}" controls playsinline preload="metadata"></video>`;
+  return `<img class="post-media" src="${midia.src}" alt="Imagem da publicação">`;
 }
 
 /* ---------- LOGIN (demo) ---------- */
@@ -490,25 +520,56 @@ function jantRow(x){
 }
 
 /* ---------- PUBLICAR ---------- */
+let pendingMedia = null; // {tipo:'imagem'|'video', src, name}
 function viewPublicar(){
   return `
     <h1 class="page-title">Publicar na Timeline</h1>
-    <div class="notice">Como <b>${ROLE_LABEL[session.papel]}</b>, você pode publicar comunicados, notícias e eventos na timeline pública do clube.</div>
+    <div class="notice">Como <b>${ROLE_LABEL[session.papel]}</b>, você pode publicar comunicados, notícias e eventos na timeline pública do clube — com foto ou vídeo, se quiser ilustrar.</div>
     <div class="card">
       <label>Categoria</label>
       <select id="pTag"><option value="comunicado">Comunicado</option><option value="evento">Evento</option><option value="noticia">Notícia</option></select>
       <label>Título</label><input id="pTitulo" placeholder="Ex: Convocação para reunião extraordinária">
       <label>Texto</label><textarea id="pCorpo" placeholder="Escreva o conteúdo da publicação..."></textarea>
+      <label>Foto ou vídeo (opcional)</label>
+      <div id="pMidiaWrap">${mediaPickerHtml()}</div>
       <button class="btn btn-gold" onclick="doPublish()">Publicar na Timeline</button>
     </div>
   `;
+}
+function mediaPickerHtml(){
+  if(pendingMedia){
+    return `<div class="media-preview">
+      ${pendingMedia.tipo==="video"
+        ? `<video src="${pendingMedia.src}" controls playsinline></video>`
+        : `<img src="${pendingMedia.src}" alt="Pré-visualização">`}
+      <button class="mp-remove" onclick="removeMedia()" title="Remover">✕</button>
+    </div>`;
+  }
+  return `<div class="media-picker">
+    <input type="file" id="pMidiaInput" accept="image/*,video/*" onchange="onMediaSelected(event)">
+    <div class="mp-ic">📷</div>
+    <div class="mp-txt">Toque para anexar uma foto ou vídeo</div>
+  </div>`;
+}
+function onMediaSelected(evt){
+  const file = evt.target.files[0];
+  if(!file) return;
+  const tipo = file.type.startsWith("video/") ? "video" : "imagem";
+  const src = URL.createObjectURL(file);
+  pendingMedia = {tipo, src, name:file.name};
+  document.getElementById("pMidiaWrap").innerHTML = mediaPickerHtml();
+}
+function removeMedia(){
+  pendingMedia = null;
+  document.getElementById("pMidiaWrap").innerHTML = mediaPickerHtml();
 }
 function doPublish(){
   const titulo = document.getElementById("pTitulo").value.trim();
   const corpo = document.getElementById("pCorpo").value.trim();
   const tag = document.getElementById("pTag").value;
   if(!titulo || !corpo){ toast("Preencha título e texto"); return; }
-  POSTS.unshift({id:Date.now(), autorId:session.memberId, tag, titulo, corpo, data:new Date().toISOString().slice(0,10)});
+  POSTS.unshift({id:Date.now(), autorId:session.memberId, tag, titulo, corpo, data:new Date().toISOString().slice(0,10), midia:pendingMedia});
+  pendingMedia = null;
   toast("Publicado na timeline!");
   navigate("#/timeline");
 }
@@ -590,7 +651,7 @@ function viewSobre(){
         <li>Área do associado com dados cadastrais individuais</li>
         <li>Controle financeiro individual: mensalidades e jantares semanais</li>
         <li>Perfis de acesso distintos: Associado, Presidente, Secretário(a), Tesoureiro(a) e Diretor(a) de Protocolo</li>
-        <li>Presidente, Secretário(a), Tesoureiro(a) e Diretor(a) de Protocolo podem publicar na timeline</li>
+        <li>Presidente, Secretário(a), Tesoureiro(a) e Diretor(a) de Protocolo podem publicar na timeline, inclusive com foto ou vídeo</li>
         <li>Esses mesmos quatro perfis podem abrir o perfil de qualquer associado para checar dados cadastrais e situação financeira; apenas a Secretaria pode editar o cadastro</li>
       </ul>
     </div>
