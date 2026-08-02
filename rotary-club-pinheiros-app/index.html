@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rotary Club Pinheiros — Portal do Associado</title>
+<style>
+:root{
+  --blue:#17458F;
+  --blue-dark:#0B2A5C;
+  --azure:#0067C8;
+  --gold:#F7A81B;
+  --gold-dark:#C9860A;
+  --bg:#F3F5F8;
+  --card:#FFFFFF;
+  --text:#1B2430;
+  --muted:#5B6472;
+  --border:#E3E7ED;
+  --ok:#1F9254;
+  --ok-bg:#E9F9EF;
+  --pending:#C9860A;
+  --pending-bg:#FFF3E0;
+  --danger:#C0392B;
+  --tag-bg:#FFF3DC;
+  --tag-text:#C9860A;
+  --tag-blue-bg:#EAF1FF;
+  --shell-shadow:0 0 40px rgba(0,0,0,.06);
+  --radius:14px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --blue:#3E7BD6;
+    --blue-dark:#0B1E3D;
+    --azure:#4A9BF0;
+    --gold:#F7A81B;
+    --gold-dark:#F4C468;
+    --bg:#10151F;
+    --card:#1A2130;
+    --text:#E8ECF3;
+    --muted:#98A2B3;
+    --border:#2A3345;
+    --ok:#3FBE7C;
+    --ok-bg:#173425;
+    --pending:#F4C468;
+    --pending-bg:#3A2E12;
+    --danger:#E5695A;
+    --tag-bg:#3A2E12;
+    --tag-text:#F4C468;
+    --tag-blue-bg:#182642;
+    --shell-shadow:0 0 40px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --blue:#3E7BD6;--blue-dark:#0B1E3D;--azure:#4A9BF0;--gold:#F7A81B;--gold-dark:#F4C468;
+  --bg:#10151F;--card:#1A2130;--text:#E8ECF3;--muted:#98A2B3;--border:#2A3345;
+  --ok:#3FBE7C;--ok-bg:#173425;--pending:#F4C468;--pending-bg:#3A2E12;--danger:#E5695A;
+  --tag-bg:#3A2E12;--tag-text:#F4C468;--tag-blue-bg:#182642;--shell-shadow:0 0 40px rgba(0,0,0,.4);
+}
+:root[data-theme="light"]{
+  --blue:#17458F;--blue-dark:#0B2A5C;--azure:#0067C8;--gold:#F7A81B;--gold-dark:#C9860A;
+  --bg:#F3F5F8;--card:#FFFFFF;--text:#1B2430;--muted:#5B6472;--border:#E3E7ED;
+  --ok:#1F9254;--ok-bg:#E9F9EF;--pending:#C9860A;--pending-bg:#FFF3E0;--danger:#C0392B;
+  --tag-bg:#FFF3DC;--tag-text:#C9860A;--tag-blue-bg:#EAF1FF;--shell-shadow:0 0 40px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);}
+body{-webkit-font-smoothing:antialiased;padding-bottom:72px;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+img{max-width:100%;}
+
+/* ---------- App shell ---------- */
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;box-shadow:var(--shell-shadow);}
+
+header.topbar{
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(135deg,var(--blue) 0%,var(--blue-dark) 100%);
+  color:#fff;padding:14px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.topbar .iconbtn{
+  width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.12);border:none;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:18px;position:relative;
+}
+.topbar .brand{display:flex;align-items:center;gap:8px;}
+.wheel{width:28px;height:28px;flex:none;}
+.brand-text{line-height:1.05;}
+.brand-text b{display:block;font-size:14px;letter-spacing:.4px;}
+.brand-text span{display:block;font-size:10px;color:var(--gold);font-weight:600;letter-spacing:.6px;}
+.badge-dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--gold);border:2px solid var(--blue-dark);}
+
+/* ---------- Drawer ---------- */
+.overlay{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;}
+.overlay.show{opacity:1;pointer-events:auto;}
+.drawer{
+  position:fixed;top:0;left:0;bottom:0;width:78%;max-width:320px;background:var(--card);z-index:50;
+  transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;
+}
+.drawer.show{transform:translateX(0);}
+.drawer-head{background:linear-gradient(135deg,var(--blue),var(--blue-dark));color:#fff;padding:22px 18px;}
+.drawer-head .avatar{width:52px;height:52px;border-radius:50%;background:var(--gold);color:var(--blue-dark);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;margin-bottom:10px;}
+.drawer-head .name{font-weight:700;font-size:15px;}
+.drawer-head .role{font-size:12px;color:#CFE0FF;margin-top:2px;}
+.drawer nav{padding:8px;flex:1;overflow-y:auto;}
+.drawer nav a{display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:10px;font-size:14.5px;font-weight:500;color:var(--text);}
+.drawer nav a.active{background:var(--tag-blue-bg);color:var(--blue);font-weight:700;}
+.drawer nav a .ic{width:20px;text-align:center;}
+.drawer nav .sep{height:1px;background:var(--border);margin:8px 6px;}
+.drawer-foot{padding:14px;border-top:1px solid var(--border);}
+.drawer-foot button{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--card);font-weight:600;font-size:13.5px;color:var(--danger);}
+
+/* ---------- Content ---------- */
+main{padding:14px 14px 30px;}
+h1.page-title{font-size:19px;margin:4px 0 14px;color:var(--blue-dark);}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;}
+
+.hero{
+  background:linear-gradient(135deg,var(--blue) 0%,var(--azure) 100%);
+  color:#fff;border-radius:var(--radius);padding:16px 18px;margin-bottom:16px;
+}
+.hero .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--gold);font-weight:700;}
+.hero .title{font-size:16px;font-weight:700;margin:4px 0 10px;}
+.hero .meta{display:flex;gap:14px;font-size:12.5px;color:#DCEAFF;flex-wrap:wrap;}
+.hero .meta b{color:#fff;display:block;font-size:14px;}
+
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px;}
+.section-head h2{font-size:15px;margin:0;color:var(--blue-dark);}
+.section-head a{font-size:12.5px;color:var(--azure);font-weight:600;}
+
+/* quick grid */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px;}
+.tile{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.tile .ic{width:36px;height:36px;border-radius:10px;background:var(--tag-blue-bg);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:17px;}
+.tile span{font-size:11.5px;font-weight:600;line-height:1.2;color:var(--text);}
+
+/* posts */
+.post{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;}
+.post .ph{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.post .av{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none;}
+.post .who{font-size:13px;font-weight:700;}
+.post .who small{display:block;font-weight:400;color:var(--muted);font-size:11px;}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;background:var(--tag-bg);color:var(--gold-dark);text-transform:uppercase;letter-spacing:.4px;}
+.tag.comunicado{background:var(--tag-blue-bg);color:var(--blue);}
+.tag.evento{background:var(--ok-bg);color:var(--ok);}
+.post h3{font-size:14.5px;margin:8px 0 4px;}
+.post p{font-size:13.5px;color:var(--muted);line-height:1.5;margin:0;}
+
+/* forms */
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:12px 0 5px;}
+input,select,textarea{
+  width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--border);font-size:14px;background:var(--card);color:var(--text);font-family:inherit;
+}
+textarea{resize:vertical;min-height:90px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:10px;border:none;font-weight:700;font-size:14px;width:100%;margin-top:16px;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-gold{background:var(--gold);color:var(--blue-dark);}
+.btn-outline{background:var(--card);border:1px solid var(--border);color:var(--text);}
+
+/* tables/lists */
+.row-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+.row-item:last-child{border-bottom:none;}
+.row-item .t{font-size:13.5px;font-weight:600;}
+.row-item .s{font-size:11.5px;color:var(--muted);}
+.pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;}
+.pill.pago{background:var(--ok-bg);color:var(--ok);}
+.pill.pendente{background:var(--pending-bg);color:var(--pending);}
+
+.tabs{display:flex;gap:6px;background:#EAEDF2;padding:4px;border-radius:12px;margin-bottom:14px;}
+.tabs button{flex:1;padding:9px;border:none;border-radius:9px;background:transparent;font-weight:700;font-size:12.5px;color:var(--muted);}
+.tabs button.active{background:var(--card);color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+
+.member-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;background:var(--card);}
+.member-card .av{width:40px;height:40px;border-radius:50%;background:var(--tag-blue-bg);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none;}
+.member-card .info b{font-size:13.5px;display:block;}
+.member-card .info span{font-size:11.5px;color:var(--muted);}
+.role-chip{margin-left:auto;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;background:var(--tag-bg);color:var(--gold-dark);}
+
+.notice{background:var(--tag-blue-bg);border:1px dashed var(--azure);color:var(--blue-dark);border-radius:12px;padding:12px 14px;font-size:12.5px;margin-bottom:14px;line-height:1.5;}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:30px 10px;}
+
+/* bottom nav */
+nav.bottomnav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
+  background:var(--card);border-top:1px solid var(--border);display:flex;z-index:20;
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+nav.bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:10px;font-weight:600;color:var(--muted);border-radius:10px;}
+nav.bottomnav a .ic{font-size:18px;}
+nav.bottomnav a.active{color:var(--blue);}
+
+/* toast */
+#toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--blue-dark);color:#fff;padding:11px 18px;border-radius:30px;font-size:13px;font-weight:600;opacity:0;transition:all .25s;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+.login-wrap{padding-top:40px;}
+.login-logo{display:flex;flex-direction:column;align-items:center;margin-bottom:26px;}
+.login-logo .wheel{width:58px;height:58px;margin-bottom:10px;}
+.login-logo b{font-size:20px;color:var(--blue-dark);letter-spacing:.3px;}
+.login-logo span{font-size:12px;color:var(--gold-dark);font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.demo-list{display:flex;flex-direction:column;gap:8px;margin-top:6px;}
+.demo-item{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:12px;padding:11px 12px;background:var(--card);}
+.demo-item .av{width:34px;height:34px;border-radius:50%;background:var(--tag-blue-bg);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none;}
+.demo-item .info b{font-size:12.5px;display:block;}
+.demo-item .info span{font-size:11px;color:var(--muted);}
+.demo-item button{margin-left:auto;padding:8px 12px;border-radius:8px;border:none;background:var(--blue);color:#fff;font-size:11.5px;font-weight:700;}
+
+.footer-note{text-align:center;font-size:10.5px;color:var(--muted);margin-top:26px;line-height:1.6;padding-bottom:10px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <button class="iconbtn" onclick="openDrawer()">☰</button>
+    <div class="brand" onclick="navigate('#/')" style="cursor:pointer">
+      <svg class="wheel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#F7A81B" stroke-width="9"/><circle cx="50" cy="50" r="14" fill="#F7A81B"/><g stroke="#F7A81B" stroke-width="9"><line x1="50" y1="4" x2="50" y2="22"/><line x1="50" y1="78" x2="50" y2="96"/><line x1="4" y1="50" x2="22" y2="50"/><line x1="78" y1="50" x2="96" y2="50"/><line x1="17" y1="17" x2="30" y2="30"/><line x1="70" y1="70" x2="83" y2="83"/><line x1="83" y1="17" x2="70" y2="30"/><line x1="30" y1="70" x2="17" y2="83"/></g></svg>
+      <div class="brand-text"><b>ROTARY CLUB PINHEIROS</b><span>PORTAL DO ASSOCIADO</span></div>
+    </div>
+    <button class="iconbtn" onclick="navigate('#/timeline')">🔔<span id="notifDot" class="badge-dot" style="display:none"></span></button>
+  </header>
+
+  <main id="main"></main>
+
+  <nav class="bottomnav" id="bottomnav"></nav>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer"></aside>
+<div id="toast"></div>
+
+<script>
+/* ============ MOCK DATA ============ */
+const MEMBERS = [
+  {id:1, nome:"Raphael Tricarico Neto", papel:"presidente", classificacao:"Administração de Empresas", email:"raphael.tricarico@example.com", telefone:"(11) 98888-1001", ingresso:"2019", padrinho:"—", endereco:"Rua Virgílio de Carvalho Pinto, 588 — Pinheiros, SP"},
+  {id:2, nome:"Marina Costa Alves", papel:"secretario", classificacao:"Advocacia Empresarial", email:"marina.alves@example.com", telefone:"(11) 98888-1002", ingresso:"2016", padrinho:"Raphael Tricarico Neto", endereco:"Rua dos Pinheiros, 940 — Pinheiros, SP"},
+  {id:3, nome:"Eduardo Sampaio Lima", papel:"protocolo", classificacao:"Cirurgia Odontológica", email:"eduardo.lima@example.com", telefone:"(11) 98888-1003", ingresso:"2014", padrinho:"—", endereco:"Al. Lorena, 1200 — Jardins, SP"},
+  {id:4, nome:"Beatriz Fontoura Reis", papel:"associado", classificacao:"Arquitetura e Urbanismo", email:"beatriz.reis@example.com", telefone:"(11) 98888-1004", ingresso:"2021", padrinho:"Marina Costa Alves", endereco:"Rua Teodoro Sampaio, 350 — Pinheiros, SP"},
+  {id:5, nome:"Carlos Eduardo Prado", papel:"associado", classificacao:"Contabilidade e Auditoria", email:"carlos.prado@example.com", telefone:"(11) 98888-1005", ingresso:"2018", padrinho:"Eduardo Sampaio Lima", endereco:"Av. Faria Lima, 2200 — Pinheiros, SP"},
+  {id:6, nome:"Juliana Menezes Costa", papel:"associado", classificacao:"Medicina Cardiológica", email:"juliana.costa@example.com", telefone:"(11) 98888-1006", ingresso:"2023", padrinho:"Raphael Tricarico Neto", endereco:"Rua Cardeal Arcoverde, 780 — Pinheiros, SP"},
+];
+
+const ROLE_LABEL = {presidente:"Presidente", secretario:"Secretário(a)", protocolo:"Diretor(a) de Protocolo", associado:"Associado(a)"};
+
+const POSTS = [
+  {id:5, autorId:2, tag:"comunicado", titulo:"Convocação: Assembleia Geral Trimestral", corpo:"A Secretaria convoca todos os associados para a Assembleia Geral no dia 12/08, às 20h30, no Camp Pinheiros. Pauta: prestação de contas e planejamento do próximo semestre.", data:"2026-07-30"},
+  {id:4, autorId:3, tag:"evento", titulo:"Reunião desta terça terá visita do Governador de Distrito", corpo:"Nosso Diretor de Protocolo confirma a presença do Governador do Distrito 4563 na reunião semanal desta terça, 20h30. Traje: social completo.", data:"2026-07-28"},
+  {id:3, autorId:1, tag:"comunicado", titulo:"Resultado da Campanha do Agasalho 2026", corpo:"Graças ao empenho de todos os companheiros, arrecadamos 1.240 peças para as instituições parceiras. Obrigado a todos que contribuíram!", data:"2026-07-21"},
+  {id:2, autorId:2, tag:"comunicado", titulo:"Novo associado: boas-vindas a Juliana Menezes Costa", corpo:"É com alegria que recebemos nossa nova companheira, representando a classificação de Medicina Cardiológica. Sejam todos bem-vindos ao apadrinhamento!", data:"2026-07-14"},
+  {id:1, autorId:3, tag:"evento", titulo:"Reunião de Companheirismo — Confraternização de meio de ano", corpo:"Reunião especial de companheirismo nesta terça, com participação de cônjuges. Contribuição de R$ 90,00 no jantar.", data:"2026-07-07"},
+];
+
+const MENSALIDADES = [
+  {ref:"3º Trimestre 2026", valor:450.00, status:"pendente", vencimento:"2026-08-10"},
+  {ref:"2º Trimestre 2026", valor:450.00, status:"pago", pagamento:"2026-04-08"},
+  {ref:"1º Trimestre 2026", valor:450.00, status:"pago", pagamento:"2026-01-12"},
+  {ref:"4º Trimestre 2025", valor:420.00, status:"pago", pagamento:"2025-10-09"},
+];
+
+const JANTARES = [
+  {data:"2026-08-04", tema:"Reunião ordinária", valor:90.00, status:"pendente"},
+  {data:"2026-07-28", tema:"Visita do Governador de Distrito", valor:120.00, status:"pago"},
+  {data:"2026-07-21", tema:"Reunião ordinária", valor:90.00, status:"pago"},
+  {data:"2026-07-14", tema:"Boas-vindas novo associado", valor:90.00, status:"pago"},
+  {data:"2026-07-07", tema:"Companheirismo — meio de ano", valor:90.00, status:"pendente"},
+];
+
+const NEXT_MEETING = {titulo:"Reunião Semanal — Terça-feira", local:"Camp Pinheiros, Rua Dr. Virgílio de Carvalho Pinto, 588", hora:"20h30"};
+
+/* ============ PERMISSIONS ============ */
+function perms(papel){
+  return {
+    verTimeline:true,
+    verPerfil: papel!==null,
+    verFinanceiro: papel!==null,
+    publicar: ["presidente","secretario","protocolo"].includes(papel),
+    verAssociados: ["presidente","secretario","protocolo"].includes(papel),
+    editarAssociados: papel==="secretario",
+  };
+}
+
+/* ============ STATE ============ */
+let session = null; // {memberId, papel}
+function currentMember(){ return session ? MEMBERS.find(m=>m.id===session.memberId) : null; }
+function initials(nome){ return nome.split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase(); }
+function fmtDate(iso){ const d=new Date(iso+"T12:00:00"); return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"}); }
+function fmtMoney(v){ return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); }
+
+/* ============ DRAWER ============ */
+function openDrawer(){ renderDrawer(); document.getElementById("drawer").classList.add("show"); document.getElementById("overlay").classList.add("show"); }
+function closeDrawer(){ document.getElementById("drawer").classList.remove("show"); document.getElementById("overlay").classList.remove("show"); }
+
+function renderDrawer(){
+  const p = perms(session?session.papel:null);
+  const m = currentMember();
+  const route = location.hash || "#/";
+  const item = (href,ic,label,show=true)=> show ? `<a href="${href}" class="${route===href?'active':''}" onclick="closeDrawer()"><span class="ic">${ic}</span>${label}</a>` : "";
+  document.getElementById("drawer").innerHTML = `
+    <div class="drawer-head">
+      ${m ? `<div class="avatar">${initials(m.nome)}</div><div class="name">${m.nome}</div><div class="role">${ROLE_LABEL[m.papel]}</div>`
+          : `<div class="avatar">👤</div><div class="name">Visitante</div><div class="role">Não conectado</div>`}
+    </div>
+    <nav>
+      ${item("#/timeline","🏠","Timeline do Clube")}
+      ${item("#/perfil","🪪","Meus Dados Cadastrais", p.verPerfil)}
+      ${item("#/financeiro","💳","Financeiro (Mensalidades e Jantares)", p.verFinanceiro)}
+      ${item("#/publicar","📝","Publicar na Timeline", p.publicar)}
+      ${item("#/associados","👥","Quadro de Associados", p.verAssociados)}
+      <div class="sep"></div>
+      ${item("#/programacao","📅","Programação de Reuniões")}
+      ${item("#/sobre","ℹ️","Sobre este Piloto")}
+    </nav>
+    <div class="drawer-foot">
+      ${session
+        ? `<button onclick="logout()">Sair da conta</button>`
+        : `<button style="color:var(--blue);border-color:var(--blue)" onclick="navigate('#/login');closeDrawer()">Entrar como associado</button>`}
+    </div>
+  `;
+}
+
+/* ============ TOAST ============ */
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2200);
+}
+
+/* ============ ROUTER ============ */
+function navigate(hash){ location.hash = hash; }
+function logout(){ session=null; toast("Sessão encerrada"); navigate("#/timeline"); closeDrawer(); }
+
+window.addEventListener("hashchange", render);
+window.addEventListener("DOMContentLoaded", ()=>{ if(!location.hash) location.hash="#/timeline"; render(); });
+
+function render(){
+  const hash = location.hash || "#/timeline";
+  const p = perms(session?session.papel:null);
+  let view = "";
+
+  if(hash.startsWith("#/login")) view = viewLogin();
+  else if(hash.startsWith("#/perfil")) view = p.verPerfil ? viewPerfil() : viewBlocked();
+  else if(hash.startsWith("#/financeiro")) view = p.verFinanceiro ? viewFinanceiro() : viewBlocked();
+  else if(hash.startsWith("#/publicar")) view = p.publicar ? viewPublicar() : viewBlocked();
+  else if(hash.startsWith("#/associados")) view = p.verAssociados ? viewAssociados() : viewBlocked();
+  else if(hash.startsWith("#/programacao")) view = viewProgramacao();
+  else if(hash.startsWith("#/sobre")) view = viewSobre();
+  else view = viewTimeline();
+
+  document.getElementById("main").innerHTML = view;
+  renderBottomNav();
+  window.scrollTo(0,0);
+}
+
+function viewBlocked(){
+  return `<div class="empty"><div style="font-size:34px;margin-bottom:10px">🔒</div>
+    <p>Esta área é exclusiva da <b>Área do Associado</b>.</p>
+    <button class="btn btn-primary" style="margin-top:14px" onclick="navigate('#/login')">Entrar</button></div>`;
+}
+
+/* ---------- TIMELINE (pública) ---------- */
+function viewTimeline(){
+  const posts = [...POSTS].sort((a,b)=> b.data.localeCompare(a.data));
+  return `
+    <div class="hero">
+      <div class="lbl">Próxima Reunião</div>
+      <div class="title">${NEXT_MEETING.titulo}</div>
+      <div class="meta">
+        <div><b>${NEXT_MEETING.hora}</b>horário</div>
+        <div><b>${NEXT_MEETING.local}</b>local</div>
+      </div>
+    </div>
+    ${!session ? `<div class="notice">👋 Você está vendo a <b>timeline pública</b> do Rotary Club Pinheiros. Associados têm acesso a uma área pessoal com dados cadastrais e financeiro. <a href="#/login" style="color:var(--blue);font-weight:700">Entrar na área do associado →</a></div>` : ""}
+    <div class="section-head"><h2>Acesso rápido</h2></div>
+    <div class="grid">
+      <a class="tile" href="${session?'#/perfil':'#/login'}"><div class="ic">🪪</div><span>Meus Dados</span></a>
+      <a class="tile" href="${session?'#/financeiro':'#/login'}"><div class="ic">💳</div><span>Financeiro</span></a>
+      <a class="tile" href="#/programacao"><div class="ic">📅</div><span>Programação</span></a>
+      ${perms(session?session.papel:null).publicar ? `<a class="tile" href="#/publicar"><div class="ic">📝</div><span>Publicar</span></a>` : ""}
+      ${perms(session?session.papel:null).verAssociados ? `<a class="tile" href="#/associados"><div class="ic">👥</div><span>Associados</span></a>` : ""}
+      <a class="tile" href="https://wa.me/5511900000000" target="_blank"><div class="ic">💬</div><span>WhatsApp</span></a>
+    </div>
+    <div class="section-head"><h2>Timeline do Clube</h2><span style="font-size:11.5px;color:var(--muted)">${posts.length} publicações</span></div>
+    ${posts.map(postCard).join("")}
+    <div class="footer-note">Rotary Club Pinheiros · Distrito 4563<br>Protótipo de piloto — dados fictícios para demonstração.</div>
+  `;
+}
+
+function postCard(post){
+  const autor = MEMBERS.find(m=>m.id===post.autorId);
+  const tagLabel = {comunicado:"Comunicado", evento:"Evento", noticia:"Notícia"}[post.tag] || post.tag;
+  return `
+    <div class="post">
+      <div class="ph">
+        <div class="av">${initials(autor.nome)}</div>
+        <div class="who">${autor.nome}<small>${ROLE_LABEL[autor.papel]} · ${fmtDate(post.data)}</small></div>
+      </div>
+      <span class="tag ${post.tag}">${tagLabel}</span>
+      <h3>${post.titulo}</h3>
+      <p>${post.corpo}</p>
+    </div>`;
+}
+
+/* ---------- LOGIN (demo) ---------- */
+function viewLogin(){
+  return `
+    <div class="login-wrap">
+      <div class="login-logo">
+        <svg class="wheel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#F7A81B" stroke-width="9"/><circle cx="50" cy="50" r="14" fill="#F7A81B"/><g stroke="#F7A81B" stroke-width="9"><line x1="50" y1="4" x2="50" y2="22"/><line x1="50" y1="78" x2="50" y2="96"/><line x1="4" y1="50" x2="22" y2="50"/><line x1="78" y1="50" x2="96" y2="50"/><line x1="17" y1="17" x2="30" y2="30"/><line x1="70" y1="70" x2="83" y2="83"/><line x1="83" y1="17" x2="70" y2="30"/><line x1="30" y1="70" x2="17" y2="83"/></g></svg>
+        <b>Área do Associado</b><span>Rotary Club Pinheiros</span>
+      </div>
+      <div class="notice">Este é um <b>protótipo de piloto</b>. Em vez de senha real, escolha abaixo qual perfil de acesso deseja simular — cada um enxerga uma versão diferente da área do associado, exatamente como acontecerá com as senhas reais.</div>
+      <div class="demo-list">
+        ${MEMBERS.filter(m=>["presidente","secretario","protocolo"].includes(m.papel)).map(demoRow).join("")}
+        ${demoRow(MEMBERS.find(m=>m.papel==="associado"))}
+      </div>
+    </div>
+  `;
+}
+function demoRow(m){
+  return `<div class="demo-item">
+    <div class="av">${initials(m.nome)}</div>
+    <div class="info"><b>${m.nome}</b><span>${ROLE_LABEL[m.papel]}</span></div>
+    <button onclick="doLogin(${m.id})">Entrar</button>
+  </div>`;
+}
+function doLogin(id){
+  const m = MEMBERS.find(x=>x.id===id);
+  session = {memberId:m.id, papel:m.papel};
+  toast(`Conectado como ${m.nome.split(" ")[0]} (${ROLE_LABEL[m.papel]})`);
+  navigate("#/perfil");
+}
+
+/* ---------- PERFIL ---------- */
+function viewPerfil(){
+  const m = currentMember();
+  return `
+    <h1 class="page-title">Meus Dados Cadastrais</h1>
+    <div class="card" style="text-align:center">
+      <div class="avatar" style="width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px">${initials(m.nome)}</div>
+      <div style="font-weight:700;font-size:15.5px">${m.nome}</div>
+      <span class="role-chip">${ROLE_LABEL[m.papel]}</span>
+    </div>
+    <div class="card">
+      <label>Nome completo</label><input value="${m.nome}">
+      <label>Classificação profissional</label><input value="${m.classificacao}">
+      <label>E-mail</label><input value="${m.email}">
+      <label>Telefone</label><input value="${m.telefone}">
+      <label>Endereço</label><input value="${m.endereco}">
+      <label>Ano de ingresso no clube</label><input value="${m.ingresso}">
+      <label>Padrinho / Madrinha</label><input value="${m.padrinho}">
+      <button class="btn btn-primary" onclick="toast('Dados atualizados (simulação — protótipo)')">Salvar alterações</button>
+    </div>
+    <div class="notice">No protótipo as alterações não são salvas permanentemente. Na versão real, esses dados ficarão protegidos no servidor conforme o Rotary International e a LGPD.</div>
+  `;
+}
+
+/* ---------- FINANCEIRO ---------- */
+let finTab = "mensalidades";
+function viewFinanceiro(){
+  const pendMens = MENSALIDADES.filter(x=>x.status==="pendente").length;
+  const pendJant = JANTARES.filter(x=>x.status==="pendente").length;
+  return `
+    <h1 class="page-title">Financeiro</h1>
+    <div class="tabs">
+      <button class="${finTab==='mensalidades'?'active':''}" onclick="finTab='mensalidades';render()">Mensalidades ${pendMens?`(${pendMens})`:''}</button>
+      <button class="${finTab==='jantares'?'active':''}" onclick="finTab='jantares';render()">Reuniões / Jantares ${pendJant?`(${pendJant})`:''}</button>
+    </div>
+    <div class="card">
+      ${finTab==='mensalidades' ? MENSALIDADES.map(mensRow).join("") : JANTARES.map(jantRow).join("")}
+    </div>
+    <div class="notice">Valores e histórico exibidos são fictícios, apenas para ilustrar como o controle financeiro individual funcionará no aplicativo real.</div>
+  `;
+}
+function mensRow(x){
+  return `<div class="row-item"><div><div class="t">${x.ref}</div><div class="s">${x.status==='pago'?'Pago em '+fmtDate(x.pagamento):'Vencimento '+fmtDate(x.vencimento)}</div></div>
+    <div style="text-align:right"><div class="t">${fmtMoney(x.valor)}</div><span class="pill ${x.status}">${x.status==='pago'?'Pago':'Pendente'}</span></div></div>`;
+}
+function jantRow(x){
+  return `<div class="row-item"><div><div class="t">${x.tema}</div><div class="s">${fmtDate(x.data)}</div></div>
+    <div style="text-align:right"><div class="t">${fmtMoney(x.valor)}</div><span class="pill ${x.status}">${x.status==='pago'?'Pago':'Pendente'}</span></div></div>`;
+}
+
+/* ---------- PUBLICAR ---------- */
+function viewPublicar(){
+  return `
+    <h1 class="page-title">Publicar na Timeline</h1>
+    <div class="notice">Como <b>${ROLE_LABEL[session.papel]}</b>, você pode publicar comunicados, notícias e eventos na timeline pública do clube.</div>
+    <div class="card">
+      <label>Categoria</label>
+      <select id="pTag"><option value="comunicado">Comunicado</option><option value="evento">Evento</option><option value="noticia">Notícia</option></select>
+      <label>Título</label><input id="pTitulo" placeholder="Ex: Convocação para reunião extraordinária">
+      <label>Texto</label><textarea id="pCorpo" placeholder="Escreva o conteúdo da publicação..."></textarea>
+      <button class="btn btn-gold" onclick="doPublish()">Publicar na Timeline</button>
+    </div>
+  `;
+}
+function doPublish(){
+  const titulo = document.getElementById("pTitulo").value.trim();
+  const corpo = document.getElementById("pCorpo").value.trim();
+  const tag = document.getElementById("pTag").value;
+  if(!titulo || !corpo){ toast("Preencha título e texto"); return; }
+  POSTS.unshift({id:Date.now(), autorId:session.memberId, tag, titulo, corpo, data:new Date().toISOString().slice(0,10)});
+  toast("Publicado na timeline!");
+  navigate("#/timeline");
+}
+
+/* ---------- ASSOCIADOS ---------- */
+function viewAssociados(){
+  const canEdit = perms(session.papel).editarAssociados;
+  return `
+    <h1 class="page-title">Quadro de Associados</h1>
+    <div class="notice">${canEdit ? "Como Secretário(a), você pode consultar e manter atualizado o cadastro de todos os associados." : "Consulta ao quadro social do clube (somente leitura para o seu perfil)."}</div>
+    ${MEMBERS.map(m=>`
+      <div class="member-card">
+        <div class="av">${initials(m.nome)}</div>
+        <div class="info"><b>${m.nome}</b><span>${m.classificacao}</span></div>
+        <span class="role-chip">${ROLE_LABEL[m.papel]}</span>
+      </div>
+    `).join("")}
+    ${canEdit ? `<button class="btn btn-outline" onclick="toast('No piloto, cadastro de novo associado é apenas ilustrativo')">+ Cadastrar novo associado</button>` : ""}
+  `;
+}
+
+/* ---------- PROGRAMAÇÃO ---------- */
+function viewProgramacao(){
+  const items = [
+    {data:"2026-08-04", t:"Reunião ordinária semanal", h:"20h30"},
+    {data:"2026-08-11", t:"Assembleia Geral Trimestral", h:"20h30"},
+    {data:"2026-08-18", t:"Palestra: Novas gerações no Rotary", h:"20h30"},
+    {data:"2026-08-25", t:"Reunião de Companheirismo", h:"20h30"},
+  ];
+  return `
+    <h1 class="page-title">Programação de Reuniões</h1>
+    <div class="card">${items.map(i=>`<div class="row-item"><div><div class="t">${i.t}</div><div class="s">${fmtDate(i.data)}</div></div><div class="s">${i.h}</div></div>`).join("")}</div>
+  `;
+}
+
+/* ---------- SOBRE ---------- */
+function viewSobre(){
+  return `
+    <h1 class="page-title">Sobre este Piloto</h1>
+    <div class="card">
+      <p style="font-size:13.5px;line-height:1.6;color:var(--muted)">
+      Este é um <b>protótipo navegável</b>, construído para validar com a diretoria a estrutura do futuro
+      aplicativo do Rotary Club Pinheiros, antes de investir na construção do sistema completo (backend,
+      autenticação real e banco de dados).</p>
+      <p style="font-size:13.5px;line-height:1.6;color:var(--muted)">
+      Todos os nomes, textos e valores exibidos são fictícios, criados apenas para ilustração.</p>
+      <p style="font-size:13.5px;line-height:1.6;color:var(--muted)"><b>O que já está representado:</b></p>
+      <ul style="font-size:13.5px;color:var(--muted);line-height:1.7;padding-left:18px">
+        <li>Timeline pública do clube, acessível por link, sem necessidade de login</li>
+        <li>Área do associado com dados cadastrais individuais</li>
+        <li>Controle financeiro individual: mensalidades e jantares semanais</li>
+        <li>Perfis de acesso distintos: Associado, Presidente, Secretário(a) e Diretor(a) de Protocolo</li>
+        <li>Permissão de publicação na timeline para Presidente, Secretaria e Protocolo</li>
+      </ul>
+    </div>
+  `;
+}
+
+/* ============ BOTTOM NAV ============ */
+function renderBottomNav(){
+  const p = perms(session?session.papel:null);
+  const hash = location.hash || "#/timeline";
+  const item=(href,ic,label,show=true)=> show?`<a href="${href}" class="${hash===href?'active':''}"><span class="ic">${ic}</span>${label}</a>`:"";
+  document.getElementById("bottomnav").innerHTML = `
+    ${item("#/timeline","🏠","Timeline")}
+    ${item("#/perfil","🪪","Meu Perfil", p.verPerfil)}
+    ${item("#/financeiro","💳","Financeiro", p.verFinanceiro)}
+    ${p.publicar ? item("#/publicar","📝","Publicar") : item("#/associados","👥","Associados", p.verAssociados)}
+    ${!session ? item("#/login","🔑","Entrar") : ""}
+  `;
+}
+</script>
+</body>
+</html>
